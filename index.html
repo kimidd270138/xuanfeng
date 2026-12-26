@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玄空风水排盘与断事系统 · 龙老师资料口径</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%238a1f1f'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%23e8c57a' font-family='serif'%3E%E7%8E%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">玄</span>
+    <div>
+      <h1>玄空风水排盘与断事系统</h1>
+      <p class="sub">严格依据上传的龙老师资料整理 · 不混入其他流派 · 缺失规则标注“待确认”</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnExport" class="btn ghost">导出当前报告</button>
+    <button id="btnAbout" class="btn ghost">口径与待确认</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidenav" id="sidenav">
+    <a data-tab="paipan" class="active">① 玄空排盘</a>
+    <a data-tab="liunian">② 流年流月飞星</a>
+    <a data-tab="combos">③ 双星组合断事</a>
+    <a data-tab="luan">④ 峦头形煞水法</a>
+    <a data-tab="taisui">⑤ 太岁·三煞·五黄</a>
+    <a data-tab="rike">⑥ 日课校验</a>
+    <a data-tab="cases">⑦ 案例库</a>
+    <a data-tab="search">⑧ 原文全文检索</a>
+    <a data-tab="rules">⑨ 规则库与待确认</a>
+    <a data-tab="wuxing">⑩ 五行计分（龙老师 V4）</a>
+  </nav>
+  <main class="content" id="content"></main>
+  <main class="content wuxing-pane hidden" id="wuxingPane">
+    <div class="wuxing-bar">
+      <div>
+        <strong>龙老师五行计分法 · 计算器 V4</strong>
+        <span class="muted">独立计分模块：案例与附件保存在本机浏览器，与玄空排盘数据互不影响；计分口径未改动。</span>
+      </div>
+      <a class="btn sm" href="wuxing/index.html" target="_blank" rel="noopener">新窗口打开 / 单独使用</a>
+    </div>
+    <iframe class="wuxing-frame" id="wuxingFrame" src="wuxing/index.html" title="龙老师五行计分法 V4" loading="eager"></iframe>
+  </main>
+</div>
+
+<div id="modalMask" class="modal-mask hidden">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <h3 id="modalTitle">口径与待确认</h3>
+      <button class="modal-x" id="modalClose">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="js/data/base.js"></script>
+<script src="js/data/search.js"></script>
+<script src="js/data/combos.js"></script>
+<script src="js/data/rules.js"></script>
+<script src="js/data/cases.js"></script>
+<script src="js/data/interpret.js"></script>
+<script src="js/engine/paipan.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

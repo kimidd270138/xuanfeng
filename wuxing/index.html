@@ -1,0 +1,457 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>龙老师五行计分法 · 计算器 V4</title>
+<style>
+:root{
+  --bg:#f3f4f6; --card:#ffffff; --text:#1f2329; --text2:#646a73; --text3:#8f959e;
+  --border:#dee0e3; --danger:#d83931; --warning:#ed7b2f; --ok:#2ea121;
+  --btn:#8a2b23; --btn-text:#ffffff; --soft:#f5f6f7; --link:#8a2b23;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#17181a; --card:#232527; --text:#e8e9eb; --text2:#a9aeb8; --text3:#7d828c;
+    --border:#3a3d41; --soft:#2b2e31; --btn:#b0453a; --btn-text:#ffffff; --link:#e0a39a; }
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{ background:var(--bg); color:var(--text);
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  display:flex; justify-content:center; padding:24px 12px; font-size:14px; line-height:1.6}
+.card{ background:var(--card); border:1px solid var(--border); border-radius:12px;
+  width:560px; max-width:100%; padding:20px; }
+h1{ font-size:18px; font-weight:600 }
+.sub{ color:var(--text3); font-size:12px; margin-top:2px }
+.motto{ margin:12px 0; padding:10px 12px; background:var(--soft); border-radius:8px;
+  font-size:13px; color:var(--text2) }
+.motto b{ color:var(--text); font-weight:600 }
+.sec{ font-size:13px; font-weight:600; margin-top:16px; padding-top:12px;
+  border-top:1px solid var(--border); color:var(--text2) }
+.grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:8px }
+label{ font-size:12px; color:var(--text3); display:block }
+select, input[type=text], input[type=number], textarea{ width:100%; margin-top:4px; padding:7px 8px;
+  font-size:14px; color:var(--text); background:var(--card);
+  border:1px solid var(--border); border-radius:8px; font-family:inherit }
+textarea{ resize:vertical; min-height:64px }
+.addrow{ display:flex; gap:8px; margin-top:10px; align-items:center }
+.addrow select{ flex:1 }
+.mini{ padding:7px 12px; border:none; border-radius:8px; font-size:13px; cursor:pointer;
+  background:var(--btn); color:var(--btn-text); white-space:nowrap }
+.mini.ghost{ background:var(--soft); color:var(--text2) }
+.item{ display:flex; gap:8px; align-items:center; margin-top:8px; padding:8px;
+  background:var(--soft); border-radius:8px; flex-wrap:wrap }
+.item .nm{ flex:1 1 90px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px }
+.item .nm input{ margin-top:0 }
+.tag{ font-size:10px; padding:1px 6px; border-radius:6px; background:var(--ok); color:#fff; font-weight:400 }
+.tag.pend{ background:var(--warning) }
+.item .wsel{ flex:0 0 76px }
+.item .vsel{ flex:0 0 84px }
+.item .vsel input{ margin-top:0; text-align:right; font-variant-numeric:tabular-nums }
+.item .del{ flex:0 0 auto; border:none; background:none; color:var(--text3); cursor:pointer; font-size:16px; padding:2px 6px }
+.item .rel{ flex:1 1 100%; font-size:12px; color:var(--text3) }
+.btns{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap }
+button{ flex:1; padding:9px 0; border:none; border-radius:8px; font-size:14px; cursor:pointer }
+#calc{ background:var(--btn); color:var(--btn-text); font-weight:600 }
+#demo1, #demo2{ background:var(--soft); color:var(--text2); flex:1 1 46% }
+table{ width:100%; border-collapse:collapse; margin-top:14px; font-size:13px }
+th{ text-align:left; color:var(--text3); font-weight:400; font-size:12px; padding:4px 0 }
+td{ padding:7px 0; border-top:1px solid var(--border) }
+td.rel{ color:var(--text2) }
+td.s{ text-align:right; font-variant-numeric:tabular-nums }
+.total{ margin-top:14px; padding:14px; background:var(--soft); border-radius:10px }
+.total .lab{ font-size:12px; color:var(--text3) }
+.total .num{ font-size:34px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.25 }
+.total .num span{ font-size:14px; font-weight:400; color:var(--text2) }
+.grade{ margin-top:4px; font-size:13px }
+.g-danger{ color:var(--danger) } .g-warn{ color:var(--warning) }
+.foot{ margin-top:14px; font-size:12px; color:var(--text3) }
+.foot b{ color:var(--text2) }
+.case{ margin-top:8px; padding:8px 10px; background:var(--soft); border-radius:8px; font-size:13px }
+.case .ct{ font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px }
+.case .cm{ color:var(--text3); font-size:12px; margin-top:2px }
+.case .ops{ display:flex; gap:6px; flex:0 0 auto }
+.case .ops button{ flex:0 0 auto; padding:3px 10px; font-size:12px; border-radius:6px; background:var(--card); color:var(--text2); border:1px solid var(--border) }
+.case .ops button.ld{ color:var(--link) }
+.att{ display:inline-flex; align-items:center; gap:4px; margin:4px 6px 0 0; padding:2px 8px;
+  background:var(--card); border:1px solid var(--border); border-radius:6px; font-size:12px; color:var(--text2) }
+.att img{ max-height:28px; border-radius:4px; vertical-align:middle }
+.att .x{ cursor:pointer; color:var(--text3); padding:0 2px }
+</style>
+<!-- 本地离线版：已移除 Kimi 统计/水印脚本，不联网、不消耗额度 --></head>
+<body>
+<div class="card">
+  <h1>龙老师五行计分法 · 计算器 V4</h1>
+  <div class="sub">阳宅风水课 · 五行量化计分（课定案 ＋ 宫内外物件 ＋ 案例修正存档）</div>
+  <div class="motto"><b>总口诀：</b>生我者加，克我者减，泄耗者不计（地运层除外 −0.1）；通关化克为生，则转加。流年＝坐向×2（生克档），宫位生我＋0.5，地运±0.1。</div>
+
+  <div class="grid">
+    <label>坐星（黑·左）<select id="zuo"></select></label>
+    <label>向星（黑·右）<select id="xiang"></select></label>
+    <label>流年飞星（红）<select id="ln"></select></label>
+    <label>地运（汉字数）<select id="dy"></select></label>
+    <label>宫位<select id="palace"></select></label>
+    <label>数哪一行<select id="target"></select></label>
+  </div>
+
+  <div class="sec">宫内实物 / 形煞（可添加多项）</div>
+  <div id="items"></div>
+  <div class="addrow">
+    <select id="preset"></select>
+    <button class="mini" id="add">添 加</button>
+  </div>
+
+  <div class="sec">宫外形煞（单独计算，可添加多项）</div>
+  <div id="outitems"></div>
+  <div class="addrow">
+    <select id="outpreset"></select>
+    <button class="mini" id="outadd">添 加</button>
+  </div>
+
+  <div class="btns">
+    <button id="calc">计 分</button>
+  </div>
+  <div class="btns">
+    <button id="demo1">载入2026离宫例题</button>
+    <button id="demo2">载入2027巽宫案例</button>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="sec">案例修正存档（文字 / 图片 / 文档留痕）</div>
+  <label>修正备注 / 课上定案记录<textarea id="note" placeholder="例如：龙老师课上定案——厕所记0.5，见照片墙角灶位……"></textarea></label>
+  <div class="addrow">
+    <input type="file" id="file" multiple="" accept="image/*,.txt,.md,.pdf,.doc,.docx" style="flex:1;font-size:12px"/>
+    <button class="mini ghost" id="pick">附 件</button>
+  </div>
+  <div id="atts"></div>
+  <div class="btns">
+    <button id="savecase">存为案例</button>
+  </div>
+  <div id="caselist"></div>
+
+  <div class="foot">
+    分档线：<b>2.85</b> 近满格·大凶须化解；<b>3.6</b> 癌症线·对应脏腑重病。<br/>
+    化解与分数分家：金泄土等化解手段不改分数。<br/>
+    分值口径：<b>灶火＝+1</b>（2027巽宫案例课上定案✓）；宫位得通关 <b>+0.25</b>（同上案例口径）。
+    其余宫内实物、宫外形煞分值<b>待龙老师课上定案</b>，当前按 0 分占位——定案后在对应输入框改分值即可参与计分。<br/>
+    案例存档保存在本机浏览器（localStorage），图片自动压缩内嵌；清浏览器数据会删除存档。
+  </div>
+</div>
+
+<script>
+var NE={1:'水',2:'土',3:'木',4:'木',5:'土',6:'金',7:'金',8:'土',9:'火'};
+var CN=['','一','二','三','四','五','六','七','八','九'];
+var PE={'坎':'水','坤':'土','震':'木','巽':'木','中':'土','乾':'金','兑':'金','艮':'土','离':'火'};
+var SHENG={'木':'火','火':'土','土':'金','金':'水','水':'木'};
+var KE={'木':'土','土':'水','水':'火','火':'金','金':'木'};
+/* 预设：v=分值（灶为定案+1，其余待确认占位0），ok=课上已验证；w 五行占位可改 */
+var IN_PRESETS=[
+  {name:'灶火',   w:'火', v:1, ok:true},
+  {name:'厕所',   w:'水', v:0, ok:false},
+  {name:'阳台',   w:'',   v:0, ok:false},
+  {name:'窗户',   w:'',   v:0, ok:false},
+  {name:'鱼缸',   w:'水', v:0, ok:false},
+  {name:'植物',   w:'木', v:0, ok:false},
+  {name:'神位',   w:'火', v:0, ok:false},
+  {name:'空调',   w:'金', v:0, ok:false},
+  {name:'冰箱',   w:'金', v:0, ok:false},
+  {name:'电视',   w:'火', v:0, ok:false},
+  {name:'横梁',   w:'土', v:0, ok:false},
+  {name:'镜子',   w:'金', v:0, ok:false},
+  {name:'自定义', w:'',   v:0, ok:false, custom:true}
+];
+var OUT_PRESETS=[
+  {name:'角煞',     w:'火', v:0, ok:false},
+  {name:'电缆杆',   w:'木', v:0, ok:false},
+  {name:'天斩煞',   w:'金', v:0, ok:false},
+  {name:'路冲',     w:'',   v:0, ok:false},
+  {name:'反弓路',   w:'水', v:0, ok:false},
+  {name:'壁刀煞',   w:'金', v:0, ok:false},
+  {name:'高压电塔', w:'火', v:0, ok:false},
+  {name:'烟囱',     w:'火', v:0, ok:false},
+  {name:'水塔',     w:'',   v:0, ok:false},
+  {name:'大树',     w:'木', v:0, ok:false},
+  {name:'广告牌',   w:'',   v:0, ok:false},
+  {name:'寺庙',     w:'',   v:0, ok:false},
+  {name:'医院',     w:'',   v:0, ok:false},
+  {name:'垃圾场',   w:'土', v:0, ok:false},
+  {name:'自定义',   w:'',   v:0, ok:false, custom:true}
+];
+var items=[], outItems=[], pendingAtts=[];
+
+function fill(id, list){ document.getElementById(id).innerHTML =
+  list.map(function(o){return '<option value="'+o.v+'"'+(o.s?' selected':'')+'>'+o.t+'</option>'}).join(''); }
+var nums=[]; for(var i=1;i<=9;i++) nums.push({v:i,t:i+'（'+NE[i]+'）',s:i===5});
+fill('zuo', nums); fill('ln', nums);
+fill('xiang', nums.map(function(o){return {v:o.v,t:o.t,s:o.v===3}}));
+fill('dy', nums.map(function(o){return {v:o.v,t:CN[o.v]+'（'+o.v+'·'+NE[o.v]+'）',s:o.v===3}}));
+fill('palace', Object.keys(PE).map(function(k,i){return {v:k,t:k+'宫（'+PE[k]+'）',s:k==='离'}}));
+fill('target', ['土','木','火','金','水'].map(function(w,i){return {v:w,t:'数'+w,s:i===0}}));
+fill('preset', IN_PRESETS.map(function(p,i){return {v:i,t:p.name+(p.ok?'（定案+1）':'（待确认）')}}));
+fill('outpreset', OUT_PRESETS.map(function(p,i){return {v:i,t:p.name+'（待确认）'}}));
+document.getElementById('xiang').value=3;
+document.getElementById('dy').value=3;
+
+function mkRow(it, idx, arr, boxId, relId){
+  var div=document.createElement('div'); div.className='item';
+  var nm=document.createElement('div'); nm.className='nm';
+  if(it.custom){
+    var inp=document.createElement('input'); inp.type='text'; inp.value=it.name==='自定义'?'':it.name;
+    inp.placeholder='名称';
+    inp.oninput=function(){ it.name=inp.value||'自定义'; calc(); };
+    nm.appendChild(inp);
+  } else { nm.textContent=it.name; }
+  var tag=document.createElement('span');
+  tag.className='tag'+(it.ok?'':' pend');
+  tag.textContent=it.ok?'定案':'待确认';
+  nm.appendChild(tag); div.appendChild(nm);
+  var ws=document.createElement('div'); ws.className='wsel';
+  ws.innerHTML='<select>'+['','水','火','木','金','土'].map(function(w){
+    return '<option value="'+w+'"'+(w===it.w?' selected':'')+'>'+(w||'五行?')+'</option>'}).join('')+'</select>';
+  ws.querySelector('select').onchange=function(e){ it.w=e.target.value; calc(); };
+  div.appendChild(ws);
+  var vs=document.createElement('div'); vs.className='vsel';
+  var vi=document.createElement('input'); vi.type='number'; vi.step='0.05'; vi.value=it.v;
+  vi.oninput=function(){ it.v=parseFloat(vi.value)||0; calc(); };
+  vs.appendChild(vi); div.appendChild(vs);
+  var del=document.createElement('button'); del.className='del'; del.textContent='✕';
+  del.onclick=function(){ arr.splice(idx,1); renderItems(); renderOutItems(); calc(); };
+  div.appendChild(del);
+  var rel=document.createElement('div'); rel.className='rel'; rel.id=relId+idx;
+  div.appendChild(rel);
+  document.getElementById(boxId).appendChild(div);
+}
+function renderItems(){
+  var box=document.getElementById('items'); box.innerHTML='';
+  items.forEach(function(it,i){ mkRow(it,i,items,'items','rel'); });
+}
+function renderOutItems(){
+  var box=document.getElementById('outitems'); box.innerHTML='';
+  outItems.forEach(function(it,i){ mkRow(it,i,outItems,'outitems','orel'); });
+}
+document.getElementById('add').onclick=function(){
+  var p=IN_PRESETS[+document.getElementById('preset').value];
+  items.push({name:p.name,w:p.w,v:p.v,ok:p.ok,custom:!!p.custom});
+  renderItems(); calc();
+};
+document.getElementById('outadd').onclick=function(){
+  var p=OUT_PRESETS[+document.getElementById('outpreset').value];
+  outItems.push({name:p.name,w:p.w,v:p.v,ok:p.ok,custom:!!p.custom});
+  renderOutItems(); calc();
+};
+
+function judgeStar(rows, name, num, target, pe, layer, isLN){
+  var ne=NE[num], s=0, rel='', pend=false;
+  if(ne===target){ s = layer==='主层'?1:0.1; rel='本气'; }
+  else if(SHENG[ne]===target){ s = layer==='主层'?(isLN?0.5:0.25):0.1; rel='贴身生'; }
+  else if(KE[ne]===target){
+    if(SHENG[pe]===target){ s = layer==='主层'?(isLN?0.5:0.25):0.1; rel='通关生（宫'+pe+'通关）'; }
+    else { s = layer==='主层'?(isLN?-0.5:-0.25):-0.1; rel='直克（分值待确认）'; pend=true; }
+  }
+  else { s = layer==='地运'?-0.1:0; rel = layer==='地运'?'泄耗（地运−0.1）':'泄耗（不计）'; }
+  rows.push({n:name,num:num,ne:ne,rel:rel,s:s,pend:pend});
+  return s;
+}
+function judgeObj(rows, it, target, pe, prefix, relId, idx){
+  var s=0, rel='';
+  if(!it.w){ rel='未设五行，不计'; }
+  else if(it.w===target){ s=it.v; rel='实物本气'; }
+  else if(SHENG[it.w]===target){ s=it.v; rel=it.w+'生'+target; }
+  else if(KE[it.w]===target){
+    if(SHENG[pe]===target){ s=it.v; rel=it.w+'本克'+target+'，宫'+pe+'通关'; }
+    else { s=-it.v; rel=it.w+'克'+target; }
+  }
+  else { rel=it.w+'被'+target+'泄耗（不计）'; }
+  rows.push({n:prefix+'·'+(it.name||'?'),num:'—',ne:it.w||'?',rel:rel+(it.ok?'':'（分值待确认）'),s:s,pend:!it.ok});
+  var r=document.getElementById(relId+idx);
+  if(r) r.textContent='→ '+rel+'：'+(s>0?'+':'')+s.toFixed(2);
+  return s;
+}
+
+function calc(){
+  var g=function(id){return document.getElementById(id).value};
+  var z=+g('zuo'), x=+g('xiang'), l=+g('ln'), d=+g('dy'),
+      p=g('palace'), t=g('target'), pe=PE[p];
+  var rows=[], total=0;
+  total+=judgeStar(rows,'坐星',z,t,pe,'主层',false);
+  total+=judgeStar(rows,'向星',x,t,pe,'主层',false);
+  total+=judgeStar(rows,'流年',l,t,pe,'主层',true);
+  total+=judgeStar(rows,'地运',d,t,pe,'地运',false);
+
+  var ps=0, pr='', ppend=true;
+  if(SHENG[pe]===t){ ps=0.5; pr='宫'+pe+'生'+t; ppend=false; }
+  else if(pe===t){ ps=0.5; pr='宫'+pe+'比和（暂定+0.5·待确认）'; }
+  else if(KE[pe]===t){
+    var tg=items.some(function(it){ return it.w && it.w===SHENG[pe] && SHENG[it.w]===t; });
+    if(tg){ ps=0.25; pr='宫'+pe+'本克'+t+'，得宫内通关化克为生（+0.25·待确认）'; }
+    else { ps=-0.5; pr='宫'+pe+'克'+t+'（暂定−0.5·待确认）'; }
+  }
+  else { ps=0; pr='宫'+pe+'泄耗（暂定0·待确认）'; }
+  rows.push({n:'宫位',num:p,ne:pe,rel:pr,s:ps,pend:ppend}); total+=ps;
+
+  items.forEach(function(it,i){ total+=judgeObj(rows,it,t,pe,'宫内','rel',i); });
+  outItems.forEach(function(it,i){ total+=judgeObj(rows,it,t,pe,'宫外','orel',i); });
+
+  var grade, gc='';
+  if(total>=3.6){ grade='癌症线！五行过亢，对应脏腑重病风险'; gc='g-danger'; }
+  else if(total>=2.85){ grade='近满格，大凶，须化解'; gc='g-warn'; }
+  else grade='未冲线（完整分档线待龙老师课上给出）';
+
+  var html='<table><tr><th>要素</th><th>数</th><th>五行</th><th>关系</th><th style="text-align:right">得分</th></tr>';
+  rows.forEach(function(r){
+    html+='<tr><td>'+r.n+'</td><td>'+r.num+'</td><td>'+r.ne+'</td><td class="rel">'+r.rel
+      +(r.pend?' <b style="color:var(--warning)">?</b>':'')+'</td><td class="s">'
+      +(r.s>0?'+':'')+r.s.toFixed(2)+'</td></tr>';
+  });
+  html+='</table><div class="total"><div class="lab">合计（'+p+'宫 · 数'+t+'）</div>'
+    +'<div class="num">'+total.toFixed(2)+'<span> 个'+t+'</span></div>'
+    +'<div class="grade '+gc+'">'+grade+'</div></div>';
+  document.getElementById('out').innerHTML=html;
+  return total;
+}
+
+document.getElementById('calc').onclick=function(){ calc(); };
+function clearAll(){
+  items=[]; outItems=[]; pendingAtts=[]; renderAtts();
+  document.getElementById('note').value='';
+  renderItems(); renderOutItems();
+}
+document.getElementById('demo1').onclick=function(){
+  clearAll();
+  document.getElementById('zuo').value=5;
+  document.getElementById('xiang').value=3;
+  document.getElementById('ln').value=5;
+  document.getElementById('dy').value=3;
+  document.getElementById('palace').value='离';
+  document.getElementById('target').value='土';
+  calc();
+};
+document.getElementById('demo2').onclick=function(){
+  clearAll();
+  document.getElementById('zuo').value=5;
+  document.getElementById('xiang').value=2;
+  document.getElementById('ln').value=8;
+  document.getElementById('dy').value=7;
+  document.getElementById('palace').value='巽';
+  document.getElementById('target').value='土';
+  items=[{name:'灶火',w:'火',v:1,ok:true,custom:false}];
+  renderItems(); calc();
+};
+
+/* ---------- 附件 ---------- */
+document.getElementById('pick').onclick=function(){ document.getElementById('file').click(); };
+document.getElementById('file').onchange=function(e){
+  Array.prototype.forEach.call(e.target.files, function(f){
+    if(f.type.indexOf('image/')===0){
+      var rd=new FileReader();
+      rd.onload=function(){
+        var img=new Image();
+        img.onload=function(){
+          var cv=document.createElement('canvas');
+          var mx=1000, sc=Math.min(1, mx/Math.max(img.width,img.height));
+          cv.width=img.width*sc; cv.height=img.height*sc;
+          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+          pendingAtts.push({name:f.name, type:f.type, data:cv.toDataURL('image/jpeg',0.85)});
+          renderAtts();
+        };
+        img.src=rd.result;
+      };
+      rd.readAsDataURL(f);
+    } else if(f.size<=2*1024*1024){
+      var rd2=new FileReader();
+      rd2.onload=function(){ pendingAtts.push({name:f.name, type:f.type||'file', data:rd2.result}); renderAtts(); };
+      rd2.readAsDataURL(f);
+    } else {
+      pendingAtts.push({name:f.name+'（过大未嵌入，仅记录文件名）', type:'note', data:''});
+      renderAtts();
+    }
+  });
+  e.target.value='';
+};
+function renderAtts(){
+  var box=document.getElementById('atts'); box.innerHTML='';
+  pendingAtts.forEach(function(a,i){
+    var sp=document.createElement('span'); sp.className='att';
+    if(a.type.indexOf('image/')===0){
+      var im=document.createElement('img'); im.src=a.data; sp.appendChild(im);
+    }
+    sp.appendChild(document.createTextNode(a.name));
+    var x=document.createElement('span'); x.className='x'; x.textContent='✕';
+    x.onclick=function(){ pendingAtts.splice(i,1); renderAtts(); };
+    sp.appendChild(x);
+    box.appendChild(sp);
+  });
+}
+
+/* ---------- 案例存档 ---------- */
+var LSKEY='lswuxing_cases_v1';
+function loadCases(){ try{ return JSON.parse(localStorage.getItem(LSKEY)||'[]'); }catch(e){ return []; } }
+function storeCases(c){ try{ localStorage.setItem(LSKEY, JSON.stringify(c)); }catch(e){} }
+document.getElementById('savecase').onclick=function(){
+  var total=calc();
+  var g=function(id){return document.getElementById(id).value};
+  var cs=loadCases();
+  cs.unshift({
+    time:new Date().toLocaleString('zh-CN'),
+    title:g('palace')+'宫·数'+g('target')+'＝'+total.toFixed(2)+'个'+g('target'),
+    sel:{zuo:g('zuo'),xiang:g('xiang'),ln:g('ln'),dy:g('dy'),palace:g('palace'),target:g('target')},
+    items:JSON.parse(JSON.stringify(items)),
+    outItems:JSON.parse(JSON.stringify(outItems)),
+    note:document.getElementById('note').value,
+    atts:pendingAtts.slice()
+  });
+  storeCases(cs); renderCases();
+};
+function renderCases(){
+  var box=document.getElementById('caselist'); box.innerHTML='';
+  loadCases().forEach(function(c,idx){
+    var div=document.createElement('div'); div.className='case';
+    var ct=document.createElement('div'); ct.className='ct';
+    var lt=document.createElement('span'); lt.textContent=c.title+'　'+c.time; ct.appendChild(lt);
+    var ops=document.createElement('div'); ops.className='ops';
+    var lb=document.createElement('button'); lb.className='ld'; lb.textContent='载入';
+    lb.onclick=function(){
+      var s=c.sel;
+      document.getElementById('zuo').value=s.zuo; document.getElementById('xiang').value=s.xiang;
+      document.getElementById('ln').value=s.ln; document.getElementById('dy').value=s.dy;
+      document.getElementById('palace').value=s.palace; document.getElementById('target').value=s.target;
+      items=JSON.parse(JSON.stringify(c.items||[]));
+      outItems=JSON.parse(JSON.stringify(c.outItems||[]));
+      document.getElementById('note').value=c.note||'';
+      pendingAtts=(c.atts||[]).slice(); renderAtts();
+      renderItems(); renderOutItems(); calc();
+      window.scrollTo(0,0);
+    };
+    var db=document.createElement('button'); db.textContent='删除';
+    db.onclick=function(){ var cs=loadCases(); cs.splice(idx,1); storeCases(cs); renderCases(); };
+    ops.appendChild(lb); ops.appendChild(db); ct.appendChild(ops);
+    div.appendChild(ct);
+    if(c.note){ var cm=document.createElement('div'); cm.className='cm'; cm.textContent='备注：'+c.note; div.appendChild(cm); }
+    (c.atts||[]).forEach(function(a){
+      var sp=document.createElement('span'); sp.className='att';
+      if((a.type||'').indexOf('image/')===0){
+        var im=document.createElement('img'); im.src=a.data; im.style.cursor='pointer';
+        im.title='点击打开大图';
+        im.onclick=function(){ window.open(a.data,'_blank'); };
+        sp.appendChild(im);
+      }
+      sp.appendChild(document.createTextNode(a.name));
+      div.appendChild(sp);
+    });
+    box.appendChild(div);
+  });
+}
+renderCases();
+calc();
+</script>
+<script>
+/* 接收主系统排盘/流年模块的“送入计分”消息（同机本地 postMessage，无联网） */
+window.addEventListener('message', function(e){
+  var d = e.data || {};
+  if (d.type !== 'xk-fill') return;
+  function set(id, v){ var el = document.getElementById(id); if (el && v != null && v !== '') el.value = v; }
+  set('zuo', d.shan); set('xiang', d.xiang); set('dy', d.yun); set('ln', d.liunian); set('palace', d.palace);
+  if (typeof calc === 'function') calc();
+});
+</script>
+
+
+</body></html>
