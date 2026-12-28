@@ -17,7 +17,7 @@
     search: window.FS_SEARCH || { docs: [], index: { bigram: {} } }
   };
 
-  const state = { tab: 'paipan', lastChart: null, lastYear: 2026, lastLiunian: null, scorePalace: null };
+  const state = { tab: 'paipan', lastChart: null, lastYear: 2026, lastLiunian: null, scorePalace: null, xiangTop: false, tags: {}, pendingTag: null, chartKey: '' };
   window.__fsState = state;
   function sendToWuxing(p) {
     const payload = { type: 'xk-fill', palace: p };
@@ -36,6 +36,14 @@
     go('wuxing');
     setTimeout(() => sendToWuxing(p), 500);
   }
+
+  /* ---------- 宫位标签（人物/厨房/卫生间/生肖） ---------- */
+  const TAG_ZODIAC = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+  const TAG_PERSON = ['宅主','宅母','长子','长女','中男','中女','少男','少女'];
+  function tagStore() { try { return JSON.parse(localStorage.getItem('xk_palace_tags') || '{}'); } catch (e) { return {}; } }
+  function saveTags() { const all = tagStore(); all[state.chartKey] = state.tags; try { localStorage.setItem('xk_palace_tags', JSON.stringify(all)); } catch (e) {} }
+  function loadTags() { state.tags = (tagStore()[state.chartKey]) || {}; }
+  function tagClass(t) { return t === '厨房' ? 'c-kitchen' : (t === '卫生间' ? 'c-toilet' : (TAG_PERSON.indexOf(t) >= 0 ? 'c-person' : 'c-zodiac')); }
 
   /* ---------- 通用组件 ---------- */
   function badge(text, cls) { return `<span class="tag ${cls || 'gray'}">${esc(text)}</span>`; }
@@ -198,7 +206,15 @@
               <option value="star">Excel 九星挨星阴阳（4/6/8顺，1/2/3/7/9逆）</option>
             </select></div>
           <div class="field"><label>叠加流年（红字，可留空）</label>
-            <input id="lnOverlay" type="number" min="1864" max="2100" placeholder="如 2027" value="${state.lastYear}"></div>
+            <div class="lnquick">
+              <input id="lnOverlay" type="number" min="1864" max="2100" placeholder="如 2027" value="${state.lastYear}">
+              <button type="button" class="btn sm" data-lnq="0">今年</button>
+              <button type="button" class="btn sm" data-lnq="1">+1年</button>
+              <button type="button" class="btn sm" data-lnq="2">+2年</button>
+              <button type="button" class="btn sm" id="lnClear">清除</button>
+            </div></div>
+          <div class="field"><label>视角</label>
+            <label class="ck"><input type="checkbox" id="xiangTopCk" ${state.xiangTop ? 'checked' : ''}> 向首在上</label></div>
           <div class="field"><label>&nbsp;</label><button class="btn primary" id="btnCalc">起盘</button></div>
         </div>
         <p class="muted" style="margin-top:10px">说明：正向为中心 ±4.5°；兼向（替卦）为 ±4.5°～±7.5°；越界为出卦骑线/空亡。兼向替卦的具体起星算法原文不足，本版先按正向试排并标注。</p>
@@ -212,29 +228,89 @@
     };
     $('#zuoSel').addEventListener('change', syncZuo);
     $('#btnCalc').addEventListener('click', calcChart);
+    $$('#content [data-lnq]').forEach(b => b.addEventListener('click', () => {
+      const off = parseInt(b.dataset.lnq, 10);
+      $('#lnOverlay').value = (off === 0 ? new Date().getFullYear() : state.lastYear + off);
+      calcChart();
+    }));
+    $('#lnClear').addEventListener('click', () => { $('#lnOverlay').value = ''; calcChart(); });
+    $('#xiangTopCk').addEventListener('change', e => { state.xiangTop = e.target.checked; calcChart(); });
     calcChart();
   }
 
   const CNH = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-  function gridHTML(r, lnGrid) {
-    const order = ['巽', '离', '坤', '震', '中', '兑', '艮', '坎', '乾']; // 上南下北
+  // 顺时针（从正上方起）：离→坤→兑→乾→坎→艮→震→巽
+  const CW8 = ['离', '坤', '兑', '乾', '坎', '艮', '震', '巽'];
+  function gridOrder(xiangPalace) {
+    const base = ['巽', '离', '坤', '震', '中', '兑', '艮', '坎', '乾']; // 上南下北·标准洛书
+    if (!state.xiangTop || !xiangPalace || xiangPalace === '中') return base;
+    const i = CW8.indexOf(xiangPalace);
+    const rot = CW8.slice(i).concat(CW8.slice(0, i)); // 向排到正上方，其余顺时针
+    // 3x3 位置：TL,TC,TR,ML,C,MR,BL,BC,BR
+    return [rot[7], rot[0], rot[1], rot[6], '中', rot[2], rot[5], rot[4], rot[3]];
+  }
+  function gridHTML(r, lnGrid, lnY) {
+    let taisuiPalace = null, wuhuangPalace = null;
+    if (lnGrid && lnY) {
+      try { taisuiPalace = FS.engine.taiSui(lnY).palace; wuhuangPalace = FS.engine.wuHuangOfYear(lnY).palace; } catch (e) {}
+    }
+    const order = gridOrder(r.xiang && r.xiang.p);
     return `<div class="grid9">${order.map(p => {
       const isZ = r.zuo && r.zuo.p === p;
       const isX = r.xiang && r.xiang.p === p;
       const yun = r.yunGrid[p], sh = r.shanGrid ? r.shanGrid[p] : '—', xi = r.xiangGrid ? r.xiangGrid[p] : '—';
       const ln = lnGrid ? lnGrid[p] : null;
+      const chips = (state.tags[p] || []).map((t, i) => `<span class="chip ${tagClass(t)}" data-p="${p}" data-i="${i}" title="点击撕掉">${esc(t)} ✕</span>`).join('');
       return `<div class="palace ${isZ ? 'is-zuo' : ''} ${isX ? 'is-xiang' : ''}">
         ${isZ ? '<span class="corner">坐</span>' : ''}${isX ? '<span class="corner x">向</span>' : ''}
-        <div class="pname">${p}宫</div>
+        <div class="pname">${p}宫${taisuiPalace === p ? '<span class="chip c-taisui">太岁</span>' : ''}${wuhuangPalace === p && wuhuangPalace !== taisuiPalace ? '<span class="chip c-wuhuang">五黄</span>' : ''}${wuhuangPalace === p && wuhuangPalace === taisuiPalace ? '<span class="chip c-wuhuang">五黄·太岁</span>' : ''}</div>
         <div class="stars">
           <span class="s-shan">${sh}</span>
           <span class="s-xiang">${xi}</span>
           ${ln != null ? `<span class="s-ln">${ln}</span>` : `<span class="s-yun">${yun}</span>`}
         </div>
         <div class="lbl">${ln != null ? `${CNH[yun]}运 · 流年${ln}` : '山 / 向' + (lnGrid ? '' : ' / 运')}</div>
+        ${chips}
         <button class="sc-go" data-p="${p}" title="该宫送入⑩五行计分">计分</button>
       </div>`;
     }).join('')}</div>`;
+  }
+
+  function tagBarHTML() {
+    const mk = (list, id, ph) => `<select id="${id}"><option value="">${ph}</option>${list.map(t => {
+      const sel = state.pendingTag === t ? 'selected' : '';
+      return `<option ${sel}>${t}</option>`;
+    }).join('')}</select>`;
+    const has = Object.keys(state.tags).length;
+    return `<div class="tagbar no-print">
+      <b>贴标签到宫</b>
+      ${mk(TAG_PERSON, 'tagPerson', '选人物…')}
+      ${mk(TAG_ZODIAC, 'tagZodiac', '选生肖…')}
+      <button type="button" class="btn sm" data-tag="厨房">＋厨房</button>
+      <button type="button" class="btn sm" data-tag="卫生间">＋卫生间</button>
+      <span class="muted">选好→点宫位贴上（可连点多宫）；点宫内标签撕掉</span>
+      ${has ? '<button type="button" class="btn sm ghost" id="tagClearAll">清空本盘标签</button>' : ''}
+    </div>`;
+  }
+  function bindTagBar() {
+    const rebind = () => {
+      $$('#chartOut .chip[data-p]').forEach(ch => ch.onclick = (e) => {
+        e.stopPropagation();
+        const p = ch.dataset.p, i = parseInt(ch.dataset.i, 10);
+        if (state.tags[p]) { state.tags[p].splice(i, 1); if (!state.tags[p].length) delete state.tags[p]; saveTags(); calcChart(); }
+      });
+      $$('#chartOut .palace').forEach(cell => cell.addEventListener('click', () => {
+        if (!state.pendingTag) return;
+        const p = $('.pname', cell).textContent.replace(/宫.*$/,'').trim();
+        state.tags[p] = state.tags[p] || [];
+        if (state.tags[p].indexOf(state.pendingTag) < 0) { state.tags[p].push(state.pendingTag); saveTags(); calcChart(); }
+      }));
+    };
+    const tp = $('#tagPerson'); if (tp) tp.onchange = () => { state.pendingTag = tp.value || null; $('#tagZodiac').value=''; };
+    const tz = $('#tagZodiac'); if (tz) tz.onchange = () => { state.pendingTag = tz.value || null; $('#tagPerson').value=''; };
+    $$('#chartOut [data-tag]').forEach(b => b.onclick = () => { state.pendingTag = b.dataset.tag; $('#tagPerson').value=''; $('#tagZodiac').value=''; b.classList.add('primary'); });
+    const tc = $('#tagClearAll'); if (tc) tc.onclick = () => { state.tags = {}; saveTags(); calcChart(); };
+    rebind();
   }
 
   function calcChart() {
@@ -252,6 +328,8 @@
     }
     const r = FS.engine.buildChart(zuo, xiang, yun, mode);
     state.lastChart = { ...r, zuoDeg: zuo, xiangDeg: xiang, mode };
+    state.chartKey = [zuo, xiang, yun, (lnY >= 1864 && lnY <= 2100) ? lnY : ''].join('|');
+    loadTags();
 
     const warn = (r.warnings || []).map(w => `<div class="alert warn">⚠ ${esc(w)}</div>`).join('');
     const dirs = r.shanDir && r.xiangDir ? `
@@ -265,9 +343,10 @@
 
     $('#chartOut').innerHTML = `
       <div class="card">
-        <h2>排盘结果</h2>
+        <h2>排盘结果 ${lnY >= 1864 && lnY <= 2100 ? `<span class="tag brand">${lnY}流年叠加</span>` : ''}</h2>
+        ${tagBarHTML()}
         <div class="row" style="align-items:flex-start">
-          <div>${gridHTML(r, lnGrid)}</div>
+          <div>${gridHTML(r, lnGrid, lnY)}</div>
           <div style="flex:1;min-width:280px">
             <div class="kv">
               <dt>坐山</dt><dd>${r.zuo ? `${r.zuo.n}山 ${r.zuo.c}°（${r.zuo.p}宫·${r.zuo.y}元龙${r.zuo.yy}）·${esc(r.zuo.kind)}` : '—'}</dd>
@@ -275,6 +354,7 @@
               <dt>元运</dt><dd>${yun}运（${(FS.YUN.find(y => y.yun === yun) || {}).start ? FS.YUN.find(y => y.yun === yun).start + '-' + FS.YUN.find(y => y.yun === yun).end : '年份待确认'}），当令旺星 ${yun}</dd>
             </div>
             <h3>顺逆依据</h3>${dirs}
+            <p class="muted" style="margin-top:8px;font-size:12px">常见排盘错误修正/标注：① 顺逆判定混用流派——本盘三套口径可选，默认龙老师「入中星→卦宫天元龙」口径；② 兼向替卦被静默按正向排——本盘遇兼向出警告并标注；③ 流年盘不标太岁、五黄——本盘红字即流年飞星，宫内红/黄签标注太岁、五黄位。</p>
             <h3>格局初判</h3><div class="pill-row">${pats}</div>
             <p class="muted">${esc(r.pattern ? r.pattern.note : '')}</p>
           </div>
@@ -288,7 +368,8 @@
         ? `<div style="margin-top:16px">${starInterpCard(yun === 8 ? '8' : '9')}</div>`
         : `<div class="card"><h3>九星释义</h3><p class="muted">《流年九星释义》图仅给出八运、九运两套。本盘为 ${yun} 运，其余元运的星义待龙老师资料补充，暂不套用。</p></div>`}`;
     bindStarCard($('#chartOut'));
-    $$('.sc-go').forEach(b => b.onclick = () => goScore(b.dataset.p));
+    bindTagBar();
+    $$('.sc-go').forEach(b => b.onclick = (e) => { e.stopPropagation(); goScore(b.dataset.p); });
   }
 
   /* ============================================================
